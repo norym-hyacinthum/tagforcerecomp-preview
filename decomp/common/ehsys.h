@@ -142,6 +142,14 @@ constexpr uint32_t LoadSoundBanks = 0x70CB33BE;   /* loads sound banks 2, 3, 4, 
 constexpr uint32_t LookAt = 0xE2A5CE8D;   /* (guess) (eye, target, up) sets the view matrix */
 constexpr uint32_t MeasureTextWidth = 0x66F8E113;   /* text width in 1/64 pixels */
 constexpr uint32_t MatrixMode = 0x4F22C9AA;   /* (guess) 0 projection, 1 view, 2 world */
+constexpr uint32_t PushMatrixStack = 0xF2BD0694;   /* (guess) pushes the selected GE matrix stack */
+constexpr uint32_t LoadMatrix4x4 = 0xEF9740B0;   /* (guess) loads a 4x4 float matrix into the selected stack */
+constexpr uint32_t InitializeMatrixForRotation = 0x29D1B9D5;   /* (guess) initializes a scratch matrix for an X rotation */
+constexpr uint32_t RotateMatrix3X = 0xB0BADD91;   /* (guess) rotates a 3x3 matrix around X */
+constexpr uint32_t RotateMatrix4X = 0x45D54BCF;   /* (guess) rotates a 4x4 matrix around X */
+constexpr uint32_t SetVector4 = 0xF1CE796C;   /* (guess) writes four floats to a vector */
+constexpr uint32_t MultiplyMatrices3x3 = 0x7C331AE4;   /* (guess) out = left * right for 3x3 matrices */
+constexpr uint32_t GetProjectionParameters = 0x1507D27D;   /* (guess) copies the active projection parameters to four pointers */
 constexpr uint32_t PopMatrixStack = 0xF8CDBCAB;   /* (guess) pops the selected GE matrix stack */
 constexpr uint32_t GetCurrentMatrix34 = 0x5739D1F8;   /* (guess) writes the selected GE matrix to a 3x4 float buffer */
 constexpr uint32_t MultiplyMatrices4x4 = 0xD697947E;   /* (guess) out = left * right */
