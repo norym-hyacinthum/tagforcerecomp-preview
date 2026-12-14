@@ -76,15 +76,21 @@ The engine's export table hands these small accessors to the manager, drawing an
 | `GetListedCardId` | `FUN_09f627f8` | Card id of an entry in the 4-byte list at `0x09F7BC58`. |
 | `GetZoneCardId` / `GetZoneFaceUp` / `GetZoneDefense` / `GetZoneStateBit5` / `GetZoneLink` | `FUN_09f62a30` / `FUN_09f62ab8` / `FUN_09f62aec` / `FUN_09f62b20` / `FUN_09f62b58` | A zone's card id, +0x08 face up, +0x06 defence, bit 5 of +0x10, word +0x0C. |
 | `GetChainRecords` | `FUN_09f62c38` | Returns the address `0x09F781E0`. |
-| `GetDuelList2` | `FUN_09f62bd0` | Returns the address of the unmapped list2 state at `0x09F790DC`. |
+| `GetDuelList2` | `FUN_09f62bd0` | Returns `0x09F790DC`, also used as the duel pick-state header. |
 
 `GetDuelHostArguments` (`FUN_09f62e10`) was verified on `sessao_20261213_172841` through frame 18,000. The replay called it, and `TF_DECOMP_VERIFY=1 TF_DECOMP_VERIFY_ONLY=libduel_eng.GetDuelHostArguments` reported no mismatch or crash while comparing its 16-byte output region.
 | `GetDuelSpecialState` | `FUN_09f62c10` | Returns the base address `0x09F77DA0` of the partially mapped `DuelSpecial` state block. |
 | `GetDuelZoneCount` | `FUN_09f43664` | Returns the selected pile's count for zone codes `0xB`–`0xF`; other values return whether the corresponding field slot has a nonzero card id. |
 | `GetDuelPickLimit` | `FUN_09eb2a80` | Uses the pick-list kind to choose a limit capped by the entry count; kinds below 6 return 0, while kinds `0x26`, `0x47` and `0x48` allow the full list. |
 | `GetDuelPickCardAddressByIndex` | `FUN_09eb2b54` | Returns the address of the four-byte pick-list entry at the requested index. |
+| `GetCurrentDuelPickCardAddress` | `FUN_09eb2b34` | Returns the card-entry address at the current pick index. |
+| `GetCurrentDuelPickZone` | `FUN_09eb2b6c` | Returns the zone byte for the current pick index. |
 | `GetDuelPickZoneByIndex` | `FUN_09eb2c34` | Returns the zone byte associated with the pick-list entry at the requested index. |
+| `GetDuelPickOrdinalByIndex` | `FUN_09eb2f2c` | Returns the ordinal byte stored alongside a pick-list zone. |
 | `SetDuelPickOrdinalByIndex` | `FUN_09eb2ef4` | For indices below 512, updates the ordinal byte of a pick-list location while preserving its zone byte. |
+| `RenumberDuelPickOrdinalsAfterRemoval` | `FUN_09eb2f48` | Clears the removed ordinal and decrements higher ordinals across the active pick list. |
+| `SelectDuelPickIndexByOrdinal` | `FUN_09eb2fc8` | Sets the current pick index to the first entry with the requested ordinal, or `0xFFFFFFFF` if absent. |
+| `GetDuelPickCardAddressByOrdinal` | `FUN_09eb3020` | Returns the card-entry address matching an ordinal, or the one-past-end address if absent. |
 | `SetDuelPickIndex` | `FUN_09eb2b28` | Stores the current selected index at offset +8 in the duel pick-state header. |
 | `GetDuelPickEntryCount` | `FUN_09eb2b8c` | Returns the number of entries in the active duel pick list. |
 | `IsDuelRequestFlagSet` | `FUN_09f62dd0` | Returns 0 for negative indices or indices at least 96; otherwise delegates to the module's request-flag reader. |
@@ -105,7 +111,7 @@ Verified 2026-12-13 on the recorded duel `sessao_20261212_204023` (frames 0-7,80
 
 `GetDuelPickZoneByIndex` (`FUN_09eb2c34`) was added later. Replaying `sessao_20261213_172841` through frame 18,000 did not reach it, so this lookup remains unverified.
 
-`SetDuelPickOrdinalByIndex` (`FUN_09eb2ef4`) was added later. Replaying `sessao_20261213_172841` through frame 18,000 did not call it, so this setter remains unverified at runtime.
+`GetCurrentDuelPickCardAddress`, `GetCurrentDuelPickZone`, `GetDuelPickOrdinalByIndex`, `SetDuelPickOrdinalByIndex`, `RenumberDuelPickOrdinalsAfterRemoval`, `SelectDuelPickIndexByOrdinal`, and `GetDuelPickCardAddressByOrdinal` were added as one pick-state batch. Replaying `sessao_20261213_172841` through frame 18,000 did not reach these functions, so runtime verification remains pending.
 
 `GetDuelPickCardAddressByIndex` (`FUN_09eb2b54`) was added later. Replaying `sessao_20261213_172841` through frame 18,000 did not reach it, so this address getter remains unverified.
 
@@ -134,7 +140,7 @@ Verified 2026-12-13 on the recorded duel `sessao_20261212_204023` (frames 0-7,80
 
 Written from the EU generated code. The names were cross-checked against the US decompilation's export names (thiago-cipitelli/tagforce-decomp, GPL-3.0), used as a reference only: no code was taken from it.
 
-`duel_data.h` names the known parts of a field-card slot and leaves the rest as `unknownNN`. Effect entries are 8-byte linked-list nodes at `0x09F7C458`, indexed by 16-bit ids; 0 terminates the list. Extend the structures only when the generated code and observed duel state support the field's meaning.
+`duel_data.h` names the known parts of a field-card slot and leaves the rest as `unknownNN`. The pick-state header is at `0x09F790DC`; generated accessors place its current index at +8, entry count at +0x0C, card entries at +0x10, and zone/ordinal pairs at +0x810. Effect entries are 8-byte linked-list nodes at `0x09F7C458`, indexed by 16-bit ids; 0 terminates the list. Extend the structures only when the generated code and observed duel state support the field's meaning.
 
 ## Coverage
 

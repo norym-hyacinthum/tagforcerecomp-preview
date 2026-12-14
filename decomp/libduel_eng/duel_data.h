@@ -101,9 +101,10 @@ constexpr uint32_t kPlayerControlTypes = 0x09F77888;      /* one word per player
 constexpr uint32_t kPlayerDuelDeckBuffers = 0x09F77894;   /* 0x108-byte duel deck buffers, one per player */
 constexpr uint32_t kPlayerDuelDeckBufferStride = 0x108;
 constexpr uint32_t kDuelUnknown3830 = 0x09F7D51C;          /* halfword array; meaning not mapped */
-constexpr uint32_t kDuelList2Global = 0x09F790DC;         /* list2 state; contents not mapped */
-constexpr uint32_t kDuelPickStateHeader = 0x09F7906C;     /* kind at +4, current index at +8, count at +0x0C */
+constexpr uint32_t kDuelList2Global = 0x09F790DC;         /* also used as the duel pick-state header */
+constexpr uint32_t kDuelPickStateHeader = 0x09F790DC;     /* kind at +4, current index at +8, count at +0x0C */
 constexpr uint32_t kDuelPickCardEntries = kDuelPickStateHeader + 0x10;
+constexpr uint32_t kDuelPickEntriesCapacity = 0x200;
 constexpr uint32_t kDuelPickCurrentIndex = kDuelPickStateHeader + 0x08;
 constexpr uint32_t kDuelPickLocations = kDuelPickStateHeader + 0x810;
 constexpr uint32_t kChainRecords = 0x09F781E0;            /* start of the chain data, returned as an address */
@@ -185,8 +186,14 @@ constexpr uint32_t GetDuelPickLimit = offsetOf(0x09EB2A80);
 constexpr uint32_t GetDuelPickCardAddressByIndex = offsetOf(0x09EB2B54);
 constexpr uint32_t GetDuelPickZoneByIndex = offsetOf(0x09EB2C34);
 constexpr uint32_t SetDuelPickOrdinalByIndex = offsetOf(0x09EB2EF4);
+constexpr uint32_t GetCurrentDuelPickCardAddress = offsetOf(0x09EB2B34);
+constexpr uint32_t GetCurrentDuelPickZone = offsetOf(0x09EB2B6C);
+constexpr uint32_t GetDuelPickOrdinalByIndex = offsetOf(0x09EB2F2C);
 constexpr uint32_t SetDuelPickIndex = offsetOf(0x09EB2B28);
 constexpr uint32_t GetDuelPickEntryCount = offsetOf(0x09EB2B8C);
+constexpr uint32_t RenumberDuelPickOrdinalsAfterRemoval = offsetOf(0x09EB2F48);
+constexpr uint32_t SelectDuelPickIndexByOrdinal = offsetOf(0x09EB2FC8);
+constexpr uint32_t GetDuelPickCardAddressByOrdinal = offsetOf(0x09EB3020);
 }
 
 }  // namespace duel_eng
